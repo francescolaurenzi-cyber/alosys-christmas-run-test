@@ -15,7 +15,8 @@ function spaziato(g, testo, x, y, spazio) {
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function stella(g, cx, cy, R, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } g.closePath(); }
 
-export async function creaBiglietto({ scena, loghi, nome, punti, regali, posto, anno }) {
+// Solo grafica natalizia e messaggio del team: niente nome, punteggio o pulsanti.
+export async function creaBiglietto({ scena, loghi, anno }) {
   await Promise.all(['400 120px "Great Vibes"', 'italic 500 50px "Playfair Display"', '700 60px "Playfair Display"', '600 30px Inter'].map(f => document.fonts.load(f).catch(() => { })));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -60,19 +61,20 @@ export async function creaBiglietto({ scena, loghi, nome, punti, regali, posto, 
   // titolo
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.save(); g.shadowColor = 'rgba(255,214,140,.7)'; g.shadowBlur = 50; g.fillStyle = '#fff';
-  g.font = '400 190px "Great Vibes", cursive'; g.textAlign = 'center'; g.fillText('Buon Natale', W / 2, 860); g.restore();
-  g.fillStyle = '#ffd27a'; g.font = '500 34px Inter, sans-serif'; g.textAlign = 'left'; spaziato(g, `E FELICE ${anno}`, W / 2, 935, 16);
+  g.font = '400 190px "Great Vibes", cursive'; g.textAlign = 'center'; g.fillText('Buon Natale', W / 2, 980); g.restore();
+  g.save(); g.shadowColor = 'rgba(0,4,20,.95)'; g.shadowBlur = 18;
+  g.fillStyle = '#ffd27a'; g.font = '600 36px Inter, sans-serif'; g.textAlign = 'left'; spaziato(g, `E FELICE ${anno}`, W / 2, 1058, 16); g.restore();
 
   // messaggio ai colleghi
-  const mx = 80, my = 1010, mw = W - 160, mh = 470;
+  const mx = 70, my = 1170, mw = W - 140, mh = 500;
   g.save(); g.shadowColor = 'rgba(255,200,110,.35)'; g.shadowBlur = 70;
   g.fillStyle = 'rgba(5,14,38,.88)'; rr(g, mx, my, mw, mh, 50); g.fill(); g.restore();
   g.strokeStyle = 'rgba(255,210,122,.85)'; g.lineWidth = 4; rr(g, mx, my, mw, mh, 50); g.stroke();
   g.save(); g.shadowColor = 'rgba(255,210,122,.9)'; g.shadowBlur = 30; g.fillStyle = '#ffd27a'; stella(g, W / 2, my, 44, 18); g.fill(); g.restore();
-  g.font = 'italic 500 56px "Playfair Display", Georgia, serif'; g.textAlign = 'center';
+  g.font = 'italic 500 60px "Playfair Display", Georgia, serif'; g.textAlign = 'center';
   const righe = ['Grazie per un anno di idee,', 'impegno e lavoro di squadra.', 'Che il ' + anno + ' ci porti nuove', 'sfide da vincere '];
   righe.forEach((r, i) => {
-    const y = my + 118 + i * 80;
+    const y = my + 125 + i * 86;
     if (i === 3) {
       const a = g.measureText(r).width, b = g.measureText('insieme.').width, x0 = W / 2 - (a + b) / 2;
       g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(r, x0, y); g.fillStyle = '#ffd27a'; g.fillText('insieme', x0 + a, y);
@@ -83,19 +85,6 @@ export async function creaBiglietto({ scena, loghi, nome, punti, regali, posto, 
   const mezza = ([...'IL TEAM ALOSYS'].reduce((s, ch) => s + g.measureText(ch).width + 12, -12)) / 2;
   g.fillRect(W / 2 - mezza - 90, my + mh - 61, 66, 2); g.fillRect(W / 2 + mezza + 24, my + mh - 61, 66, 2);
 
-  // nome e risultato
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 62px "Playfair Display", Georgia, serif';
-  g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 20; g.fillText(nome, W / 2, 1600); g.restore();
-  const pills = [`${punti.toLocaleString('it-IT')} punti`, `${regali} regali`, posto].filter(Boolean);
-  g.font = '600 36px Inter, sans-serif';
-  const ws = pills.map(p => g.measureText(p).width + 60), tot = ws.reduce((a, b) => a + b, 0) + (pills.length - 1) * 18;
-  let x = W / 2 - tot / 2;
-  pills.forEach((p, i) => {
-    g.fillStyle = 'rgba(5,14,38,.75)'; rr(g, x, 1650, ws[i], 74, 37); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke();
-    g.fillStyle = '#fff'; g.fillText(p, x + ws[i] / 2, 1700); x += ws[i] + 18;
-  });
-  g.fillStyle = 'rgba(207,224,255,.75)'; g.font = '500 30px Inter, sans-serif'; g.textAlign = 'left'; spaziato(g, 'ALOSYS CHRISTMAS RUN', W / 2, 1830, 10);
   return c;
 }
 

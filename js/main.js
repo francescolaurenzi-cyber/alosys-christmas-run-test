@@ -145,7 +145,7 @@ $('b-salva').addEventListener('click', async () => {
   if (!ultimo || !scena) return;
   const b = $('b-salva'), testo = b.innerHTML; b.disabled = true; b.lastChild.textContent = 'Preparo il biglietto…';
   try {
-    const c = await creaBiglietto({ scena, loghi, nome: `${giocatore.nome} ${giocatore.cognome}`, ...ultimo, anno });
+    const c = await creaBiglietto({ scena, loghi, anno });
     await condividiBiglietto(c);
   } catch (e) { console.error(e); }
   b.innerHTML = testo; b.disabled = false;
