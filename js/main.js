@@ -67,7 +67,8 @@ iconeAudio();
 
 // ---------- schermata iniziale ----------
 const bello = s => s.trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
-try { const g = JSON.parse(localStorage.getItem('acr-giocatore')); if (g) { $('in-nome').value = g.nome || ''; $('in-cognome').value = g.cognome || ''; } } catch { }
+// La schermata iniziale parte sempre con i campi vuoti: il nome non viene ricordato sul dispositivo.
+try { localStorage.removeItem('acr-giocatore'); } catch { }
 $('in-nome').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('in-cognome').focus(); } });
 ['in-nome', 'in-cognome'].forEach(id => $(id).addEventListener('input', () => { $('err-start').textContent = ''; }));
 $('f-start').addEventListener('submit', e => {
@@ -75,7 +76,6 @@ $('f-start').addEventListener('submit', e => {
   const nome = bello($('in-nome').value), cognome = bello($('in-cognome').value);
   if (nome.length < 2 || cognome.length < 2) { $('err-start').textContent = 'Scrivi nome e cognome per entrare in classifica.'; (nome.length < 2 ? $('in-nome') : $('in-cognome')).focus(); return; }
   giocatore = { nome, cognome };
-  try { localStorage.setItem('acr-giocatore', JSON.stringify(giocatore)); } catch { }
   document.activeElement && document.activeElement.blur();
   iniziaPartita();
 });
