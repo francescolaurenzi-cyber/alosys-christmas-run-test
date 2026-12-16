@@ -53,7 +53,7 @@ export class Gioco {
     this.fiocchi = Array.from({ length: 70 }, (_, i) => ({ x: rnd(0, this.W), y: rnd(0, this.H), r: i < 9 ? rnd(.9, 1.8) : rnd(.15, .55), f: rnd(.4, 1.3), o: rnd(0, 6), sfocato: i < 9 }));
     this.sl = { x: -20, y: this.H * .42, vx: 0, vy: 0, scudo: 0, inv: 0, lento: 0, frame: 0 };
     this.scuoti = 0; this.velocita = 0;
-    this.timer = { regalo: 1, camino: 2.2, nuvola: 14, pupazzo: 32, bug: 50, stella: rnd(22, 28) };
+    this.timer = { regalo: 1, camino: 2.2, nuvola: 0, pupazzo: 0, bug: 0, stella: rnd(16, 20) };
     this.stelleDate = 0;
     this.finito = false; this.attesaFine = 0;
     let x = -5; while (x < this.W + 40) { const v = Math.floor(Math.random() * CASE.length); this.case.push({ x, v }); x += CASE[v].w + rnd(0, 3); }
@@ -226,21 +226,21 @@ export class Gioco {
       }
       this.liberaRegali(this.ents[this.ents.length - 1]);
     }
-    if (this.t > 12 && T.nuvola <= 0) {
+    if (this.t > this.durata * .08 && T.nuvola <= 0) {
       T.nuvola = rnd(6.5, 8) - d * 3.5;
       const y0 = rnd(this.cielo + 9, this.cielo + (this.yG - this.cielo) * .5);
       this.ents.push({ tipo: 'nuvola', x: W + 14, y: y0, y0, vx: -rnd(6, 10), fase: rnd(0, 6), lampo: rnd(1, 2.5), saetta: null, ostacolo: true });
     }
-    if (this.t > 30 && T.pupazzo <= 0) {
+    if (this.t > this.durata * .2 && T.pupazzo <= 0) {
       T.pupazzo = rnd(8, 10) - d * 4.5;
       this.ents.push({ tipo: 'pupazzo', x: W + 8, y: this.yG, lanciato: false });
     }
-    if (this.t > 50 && T.bug <= 0) {
+    if (this.t > this.durata * .33 && T.bug <= 0) {
       T.bug = rnd(7, 8.5) - d * 4;
       this.ents.push({ tipo: 'bug', virus: Math.random() < .45, x: W + 6, y: rnd(top, bas), vx: -this.velocita * .18 - 4, vy: 0, fase: rnd(0, 6), ostacolo: true });
     }
     if (T.stella <= 0 && this.stelleDate < 5) {
-      T.stella = rnd(26, 34); this.stelleDate++;
+      T.stella = rnd(20, 26); this.stelleDate++;
       this.ents.push({ tipo: 'stella', x: W + 6, y: rnd(top + 4, bas - 6), fase: 0 });
     }
   }
